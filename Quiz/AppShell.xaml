@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Quiz.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:local="clr-namespace:Quiz"
+    xmlns:views="clr-namespace:Quiz.Views"
+    Title="Quiz">
+
+    <!--  begin:: For Top Status Bar change color  -->
+    <Shell.Behaviors>
+        <mct:StatusBarBehavior StatusBarColor="{StaticResource BodyBackColor}" StatusBarStyle="DarkContent" />
+    </Shell.Behaviors>
+
+    <ShellContent
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="MainPage" />
+
+</Shell>

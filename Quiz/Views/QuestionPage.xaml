@@ -1,0 +1,219 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Quiz.Views.QuestionPage"
+             Shell.NavBarIsVisible="False"
+             xmlns:converters="clr-namespace:Quiz.Converters"
+             xmlns:model="clr-namespace:Quiz.ViewModels.Models"
+             xmlns:viewmodel="clr-namespace:Quiz.ViewModels"
+             x:DataType="viewmodel:QuestionPageViewModel"
+             Background="{AppThemeBinding Light=#f6f7f8, Dark=#1f1f1f}">
+    <ContentPage.Resources>
+        <converters:ButtonHighlightConverter x:Key="ButtonHighlightConverter"/>
+        <converters:EqualConverter x:Key="EqualConverter"/>
+        <converters:GreaterThanConverter x:Key="GreaterThanConverter"/>
+        <converters:AnswerBackgroundColorConverter x:Key="AnswerBackgroundColorConverter"/>
+        <converters:AnswerBorderColorConverter x:Key="AnswerBorderColorConverter"/>
+        <converters:InverseBoolConverter x:Key="InverseBoolConverter"/>
+    </ContentPage.Resources>
+
+    <Grid>
+        <Grid RowDefinitions="Auto, Auto, *" Padding="0,0,0,30" Margin="20,0"
+          IsVisible="{Binding ShowShuffleDialog, Converter={StaticResource InverseBoolConverter}}">
+
+            <!-- Progress Section -->
+            <Border StrokeThickness="0" Grid.Row="0">
+                <Grid RowDefinitions="Auto, *" ColumnDefinitions="Auto, Auto, *" RowSpacing="5">
+                    <Label Grid.Column="1" Grid.Row="0"
+                    Text=" chi savol"
+                    FontSize="16"
+                    HorizontalTextAlignment="Start"
+                    Margin="0,20,10,10" />
+
+                    <Label Grid.Column="0" Grid.Row="0"
+                    Text="{Binding CurrentQuestionNumber, StringFormat='{0}/{1}', ConverterParameter={Binding TotalQuestions}}"
+                    FontSize="16"
+                    HorizontalTextAlignment="Start"
+                    Margin="0,20,0,0" />
+
+                    <Border Grid.Column="0" Grid.ColumnSpan="3"
+                        Grid.Row="1" Padding="-4"
+                        StrokeShape="RoundRectangle 50"
+                        StrokeThickness="0">
+                        <ProgressBar 
+                        HorizontalOptions="Fill"
+                        ProgressColor="#208b3a"
+                            BackgroundColor="LightGray"
+                        ScaleY="2"
+                        Progress="{Binding Progress}"/>
+                    </Border>
+
+                    <Button Text="Imtihonni tugatish" Grid.Row="0" Grid.Column="2"
+                            WidthRequest="150"
+                            HeightRequest="30"
+                            Background="Orange"
+                            HorizontalOptions="End">
+                        <Button.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding FinishQuizCommand}"
+                                                  CommandParameter="{Binding .}"/>
+                        </Button.GestureRecognizers>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Navigation Buttons -->
+            <ScrollView Orientation="Horizontal"
+                        HorizontalScrollBarVisibility="Never"
+                    Margin="0,10"
+                    Grid.Row="1">
+                <CollectionView
+                ItemsSource="{Binding Questions}"
+                SelectionMode="None"
+                ItemsLayout="HorizontalList"
+                HeightRequest="60"
+                    x:Name="collectionView">
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="model:Question">
+                            <Border StrokeShape="RoundRectangle 10"
+                                Padding="0"
+                                Margin="5,0"
+                                WidthRequest="40"
+                                HeightRequest="40"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center">
+                                <Border.Background>
+                                    <MultiBinding Converter="{StaticResource ButtonHighlightConverter}">
+                                        <Binding Path="." />
+                                        <Binding Path="SelectedQuestion" Source="{RelativeSource AncestorType={x:Type viewmodel:QuestionPageViewModel}}" />
+                                    </MultiBinding>
+                                </Border.Background>
+
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer 
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:QuestionPageViewModel}}, Path=NavigateToQuestionCommand}"
+                                    CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+
+                                <Label Text="{Binding Id}"
+                                   TextColor="{AppThemeBinding Light=Black,Dark=White}"
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center" 
+                                   VerticalOptions="Center"
+                                   HorizontalTextAlignment="Center" 
+                                   VerticalTextAlignment="Center" />
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+            <ScrollView Grid.Row="2" VerticalScrollBarVisibility="Never"
+                        HorizontalScrollBarVisibility="Never">
+                <Grid RowDefinitions="Auto, *" RowSpacing="20">
+
+                    <!-- Question Text -->
+                    <Label Grid.Row="0" 
+               Text="{Binding SelectedQuestion.Text}"
+               FontAttributes="Bold"
+               FontSize="24" 
+               VerticalOptions="Center" 
+               Margin="0,0,0,20"/>
+
+                    <!-- Answer Options -->
+                    <Grid Grid.Row="1" RowDefinitions="Auto, Auto, Auto, Auto" RowSpacing="10"
+                          Margin="0,0,0,100">
+                        <!-- Option A -->
+                        <Border Grid.Row="0" 
+                    StrokeShape="RoundRectangle 10" 
+                    Padding="20,15"
+                    StrokeThickness="1"
+                    BackgroundColor="{Binding SelectedQuestion.OptionABgColor}"
+                    IsEnabled="{Binding SelectedQuestion.IsAnswered, Converter={StaticResource InverseBoolConverter}}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer 
+                        Command="{Binding AnswerSelectedCommand}"
+                        CommandParameter="A" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{Binding SelectedQuestion.OptionA}"
+                       TextColor="{AppThemeBinding Light=Black, Dark=White}"
+                       FontSize="16"
+                       VerticalOptions="Center" />
+                        </Border>
+
+                        <!-- Option B -->
+                        <Border Grid.Row="1" 
+                    StrokeShape="RoundRectangle 10" 
+                    Padding="20,15"
+                    StrokeThickness="1"
+                    BackgroundColor="{Binding SelectedQuestion.OptionBBgColor}"
+                    IsEnabled="{Binding SelectedQuestion.IsAnswered, Converter={StaticResource InverseBoolConverter}}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer 
+                        Command="{Binding AnswerSelectedCommand}"
+                        CommandParameter="B" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{Binding SelectedQuestion.OptionB}"
+                       TextColor="{AppThemeBinding Light=Black, Dark=White}"
+                       FontSize="16"
+                       VerticalOptions="Center" />
+                        </Border>
+
+                        <!-- Option C -->
+                        <Border Grid.Row="2" 
+                    StrokeShape="RoundRectangle 10" 
+                    Padding="20,15"
+                    StrokeThickness="1"
+                    BackgroundColor="{Binding SelectedQuestion.OptionCBgColor}"
+                    IsEnabled="{Binding SelectedQuestion.IsAnswered, Converter={StaticResource InverseBoolConverter}}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer 
+                        Command="{Binding AnswerSelectedCommand}"
+                        CommandParameter="C" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{Binding SelectedQuestion.OptionC}"
+                       TextColor="{AppThemeBinding Light=Black, Dark=White}"
+                       FontSize="16"
+                       VerticalOptions="Center" />
+                        </Border>
+
+                        <!-- Option D -->
+                        <Border Grid.Row="3" 
+                    StrokeShape="RoundRectangle 10" 
+                    Padding="20,15"
+                    StrokeThickness="1"
+                    BackgroundColor="{Binding SelectedQuestion.OptionDBgColor}"
+                    IsEnabled="{Binding SelectedQuestion.IsAnswered, Converter={StaticResource InverseBoolConverter}}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer 
+                        Command="{Binding AnswerSelectedCommand}"
+                        CommandParameter="D" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{Binding SelectedQuestion.OptionD}"
+                       TextColor="{AppThemeBinding Light=Black, Dark=White}"
+                       FontSize="16"
+                       VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                </Grid>
+            </ScrollView>
+            <!-- Navigation Buttons (Optional) -->
+            <Grid Grid.Row="0" Grid.RowSpan="3" ColumnDefinitions="*, *" ColumnSpacing="10"
+                  VerticalOptions="End">
+                <Button Grid.Column="0" 
+                    Text="Oldingi"
+                    Background="Blue"
+                    TextColor="White"
+                        HeightRequest="30"
+                    Command="{Binding PreviousQuestionCommand}"
+                    IsEnabled="{Binding CurrentQuestionIndex, Converter={StaticResource GreaterThanConverter}, ConverterParameter=0}" />
+
+                <Button Grid.Column="1" 
+                    Background="Blue"
+                    TextColor="White"
+                        HeightRequest="30"
+                    Text="Keyingi"
+                    Command="{Binding NextQuestionCommand}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>

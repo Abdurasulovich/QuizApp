@@ -1,0 +1,307 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:model="clr-namespace:Quiz.ViewModels.Models"
+             xmlns:converters="clr-namespace:Quiz.Converters"
+             xmlns:viewmodel="clr-namespace:Quiz.ViewModels"
+             xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:DataType="viewmodel:MainPageViewModel"
+             Background="{AppThemeBinding Light=#f6f7f8, Dark=#1f1f1f}"
+             Shell.NavBarIsVisible="False"
+             x:Class="Quiz.MainPage">
+
+    <!--<Grid RowDefinitions="90, *">
+        <Border Grid.Row="0" StrokeThickness="0" Background="Transparent" Padding="0,20">
+            
+            <Grid ColumnDefinitions="*, Auto">
+                <Label
+                    Text="Quiz App"
+                    FontSize="20"
+                    VerticalOptions="Start"
+                    Margin="20,0,0,0" 
+                    FontAttributes="Bold"
+                    HorizontalTextAlignment="Center"/>
+                <Image
+                    Source="settings"
+                    HeightRequest="30"
+                    WidthRequest="25"
+                    VerticalOptions="Start"
+                    Margin="0,0,20,0"
+                    Grid.Column="1" />
+            </Grid>
+        </Border>
+        <ScrollView Grid.Row="1">
+            <Grid RowDefinitions="Auto, *">
+                <Label Text="Choose a Subject"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       HorizontalTextAlignment="Start"
+                       Margin="20,10,0,10" />
+                <CollectionView
+                    ItemsSource="{Binding Subjects}"
+                    SelectionMode="Single"
+                    SelectedItem="{Binding SelectedSubject}"
+                    Grid.Row="1"
+                    Margin="20,0,20,20"
+                    SelectionChanged="CollectionView_SelectionChanged">
+                    <CollectionView.ItemsLayout>
+                        <GridItemsLayout Orientation="Vertical" Span="2" />
+                    </CollectionView.ItemsLayout>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="model:Subject">
+                            <Border
+                                StrokeShape="RoundRectangle 15"
+                                Padding="10"
+                                Margin="5"
+                                BackgroundColor="{AppThemeBinding Light=#ffffff, Dark=#212529}"
+                                StrokeThickness="0">
+                                <StackLayout
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center">
+                                    <Border StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 10"
+                                            Background="{AppThemeBinding Light=#edf6f9, Dark=#242423}"
+                                            Padding="10">
+                                        <Border StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 10"
+                                                Background="Transparent">
+                                            <Image
+                                        Source="{Binding ImageUrl}"
+                                        HeightRequest="80"
+                                        WidthRequest="80"
+                                        Aspect="AspectFill"
+                                        />
+                                        </Border>
+                                    </Border>
+                                    <Label
+                                        Text="{Binding Name}"
+                                        FontSize="16"
+                                        FontAttributes="Bold"
+                                        HorizontalTextAlignment="Center"
+                                        Margin="0,10,0,0" />
+                                </StackLayout>
+
+
+
+
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroupList>
+                                        <VisualStateGroup Name="CommonStates">
+                                            --><!-- Default holat --><!--
+                                            <VisualState Name="Normal">
+                                                <VisualState.Setters>
+                                                    <Setter Property="Background" 
+                                    Value="{AppThemeBinding Light=#ffffff, Dark=#000000}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                            --><!-- Tanlangan holat --><!--
+                                            <VisualState Name="Selected">
+                                                <VisualState.Setters>
+                                                    --><!-- Tanlanganda rangni o'zgartirmaymiz --><!--
+                                                    <Setter Property="Background" 
+                                    Value="{AppThemeBinding Light=#ffffff, Dark=#000000}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateGroupList>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </ScrollView>
+    </Grid>-->
+
+
+    <!--<Grid RowDefinitions="Auto, *" Padding="20">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="10" Margin="0,40,0,20">
+            <Label Text="Quiz Application"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"/>
+
+            <Label Text="Fanni tanlang"
+                   FontSize="18"
+                   HorizontalOptions="Center"
+                   Opacity="0.7"/>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.Row="1"
+                           IsVisible="{Binding IsLoading}"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Center"
+                           Spacing="20">
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                             Color="{StaticResource Primary}"
+                             WidthRequest="50"
+                             HeightRequest="50"/>
+            <Label Text="{Binding LoadingMessage}"
+                   FontSize="16"
+                   HorizontalOptions="Center"/>
+        </VerticalStackLayout>
+
+        <ScrollView Grid.Row="1" IsVisible="{Binding IsLoading, Converter={StaticResource InverseBoolConverter}}">
+            <CollectionView ItemsSource="{Binding Subjects}"
+                          SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:SubjectEntity">
+                        <Border StrokeShape="RoundRectangle 15"
+                                Padding="20"
+                                Margin="0,5"
+                                BackgroundColor="{AppThemeBinding Light=White, Dark=#2d2d2d}"
+                                StrokeThickness="0">
+                            <Border.Shadow>
+                                <Shadow Brush="Black"
+                                        Offset="0,2"
+                                        Radius="10"
+                                        Opacity="0.1"/>
+                            </Border.Shadow>
+
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer 
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:MainPageViewModel}}, Path=SelectSubjectCommand}"
+                                    CommandParameter="{Binding .}"/>
+                            </Border.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
+                                <Label Grid.Column="0" Grid.Row="0"
+                                       Text="{Binding Name}"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       VerticalOptions="Center"/>
+
+                                <Label Grid.Column="0" Grid.Row="1"
+                                       Text="{Binding TotalQuestions, StringFormat='{0} ta savol'}"
+                                       FontSize="14"
+                                       Opacity="0.7"
+                                       Margin="0,5,0,0"/>
+
+                                <Image Grid.Column="1" Grid.RowSpan="2"
+                                       Source="dotnet_bot.png"
+                                       WidthRequest="40"
+                                       HeightRequest="40"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center"
+                                       HorizontalOptions="Center"
+                                       Spacing="10">
+                        <Label Text="Fanlar topilmadi"
+                               FontSize="18"
+                               HorizontalOptions="Center"/>
+                        <Label Text="Iltimos dasturni qayta ishga tushiring"
+                               FontSize="14"
+                               Opacity="0.7"
+                               HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </ScrollView>
+    </Grid>-->
+
+
+    <ContentPage.Resources>
+        <converters:InverseBoolConverter x:Key="InverseBoolConverter"/>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto, *" Padding="20">
+
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" Spacing="10" Margin="0,40,0,20">
+            <Label Text="Quiz Application"
+                   FontSize="32"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"/>
+
+            <Label Text="Fanni tanlang"
+                   FontSize="18"
+                   HorizontalOptions="Center"
+                   Opacity="0.7"/>
+        </VerticalStackLayout>
+
+        <!-- Loading Indicator -->
+        <VerticalStackLayout Grid.Row="1"
+                           IsVisible="{Binding IsLoading}"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Center"
+                           Spacing="20">
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                             Color="{StaticResource Primary}"
+                             WidthRequest="50"
+                             HeightRequest="50"/>
+            <Label Text="{Binding LoadingMessage}"
+                   FontSize="16"
+                   HorizontalOptions="Center"/>
+        </VerticalStackLayout>
+
+        <!-- Subjects List -->
+        <ScrollView Grid.Row="1" IsVisible="{Binding IsLoading, Converter={StaticResource InverseBoolConverter}}">
+            <CollectionView ItemsSource="{Binding Subjects}"
+                          SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:SubjectEntity">
+                        <Border StrokeShape="RoundRectangle 15"
+                                Padding="20"
+                                Margin="0,5"
+                                BackgroundColor="{AppThemeBinding Light=White, Dark=#2d2d2d}"
+                                StrokeThickness="0">
+                            <Border.Shadow>
+                                <Shadow Brush="Black"
+                                        Offset="0,2"
+                                        Radius="10"
+                                        Opacity="0.1"/>
+                            </Border.Shadow>
+
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer 
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:MainPageViewModel}}, Path=SelectSubjectCommand}"
+                                    CommandParameter="{Binding .}"/>
+                            </Border.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
+                                <Label Grid.Column="0" Grid.Row="0"
+                                       Text="{Binding Name}"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       VerticalOptions="Center"/>
+
+                                <Label Grid.Column="0" Grid.Row="1"
+                                       Text="{Binding TotalQuestions, StringFormat='{0} ta savol'}"
+                                       FontSize="14"
+                                       Opacity="0.7"
+                                       Margin="0,5,0,0"/>
+
+                                <Image Grid.Column="1" Grid.RowSpan="2"
+                                       Source="dotnet_bot.png"
+                                       WidthRequest="40"
+                                       HeightRequest="40"
+                                       VerticalOptions="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center"
+                                       HorizontalOptions="Center"
+                                       Spacing="10">
+                        <Label Text="Fanlar topilmadi"
+                               FontSize="18"
+                               HorizontalOptions="Center"/>
+                        <Label Text="Iltimos dasturni qayta ishga tushiring"
+                               FontSize="14"
+                               Opacity="0.7"
+                               HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </ScrollView>
+    </Grid>
+</ContentPage>
