@@ -171,8 +171,7 @@ public partial class ResultPageViewModel : ObservableObject
                 { "SubjectName", SubjectName }
             };
 
-            // Avval ResultPage ni yopamiz, keyin QuestionPage ga o'tamiz
-            await Shell.Current.GoToAsync("..", true); // Orqaga
+            await Shell.Current.GoToAsync("..", true);
             await Shell.Current.GoToAsync($"QuestionPage", navigationParameter);
         }
         catch (Exception ex)

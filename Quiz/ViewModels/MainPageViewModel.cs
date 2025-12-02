@@ -46,7 +46,10 @@ public partial class MainPageViewModel : ObservableObject
 
     [ObservableProperty]
     private bool isLoading = true;
-
+    [ObservableProperty]
+    private bool isVisible = true;
+    [ObservableProperty]
+    private string subjectName = string.Empty;
     [ObservableProperty]
     private string loadingMessage = "Savollar yuklanmoqda...";
 
@@ -61,15 +64,19 @@ public partial class MainPageViewModel : ObservableObject
         try
         {
             IsLoading = true;
+            IsVisible = true;
             LoadingMessage = "Fanlar ro'yxati yuklanmoqda...";
 
             var subjectsList = await _databaseService.GetAllSubjectsAsync();
-
-            Subjects.Clear();
-            foreach (var subject in subjectsList)
+            MainThread.BeginInvokeOnMainThread(() =>
             {
-                Subjects.Add(subject);
-            }
+                Subjects.Clear();
+                foreach (var subject in subjectsList)
+                {
+                    subject.Image = $"mintaqaviy_iqtisodiyot";
+                    Subjects.Add(subject);
+                }
+            });
 
             System.Diagnostics.Debug.WriteLine($"Loaded {Subjects.Count} subjects");
         }
@@ -91,20 +98,34 @@ public partial class MainPageViewModel : ObservableObject
 
         try
         {
+            IsLoading = true;
+            IsVisible = false;
+            SubjectName = subject.Name;
             System.Diagnostics.Debug.WriteLine($"Selected subject: {subject.Name}");
 
             // QuestionPage ga o'tish va SubjectId ni uzatish
             var navigationParameter = new Dictionary<string, object>
-            {
-                { "SubjectId", subject.Id },
-                { "SubjectName", subject.Name }
-            };
+        {
+            { "SubjectId", subject.Id },
+            { "SubjectName", subject.Name }
+        };
+
+            // Navigatsiya oldidan bir oz kutish
+            await Task.Delay(300); // 300ms
 
             await Shell.Current.GoToAsync("QuestionPage", navigationParameter);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error navigating to QuestionPage: {ex.Message}");
+            // Xatolik bo'lsa, UI ni qayta tiklash
+            IsLoading = false;
+            IsVisible = true;
+        }
+        finally 
+        {             
+            IsLoading = false;
+            IsVisible = true;
         }
     }
 

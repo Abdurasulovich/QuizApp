@@ -646,6 +646,9 @@ public partial class QuestionPageViewModel : ObservableObject
     [ObservableProperty]
     private bool isLoading = true;
 
+    [ObservableProperty]
+    private bool isVisible = false;
+
     public int TotalQuestions => Questions.Count;
     public int CurrentQuestionNumber => CurrentQuestionIndex + 1;
     public double Progress => TotalQuestions > 0 ? (double)CurrentQuestionNumber / TotalQuestions : 0;
@@ -668,6 +671,7 @@ public partial class QuestionPageViewModel : ObservableObject
         try
         {
             IsLoading = true;
+            IsVisible = false;
             System.Diagnostics.Debug.WriteLine($"Loading questions for subject: {SubjectId}");
 
             var questionEntities = await _databaseService.GetQuestionsBySubjectAsync(SubjectId);
@@ -714,6 +718,7 @@ public partial class QuestionPageViewModel : ObservableObject
         finally
         {
             IsLoading = false;
+            IsVisible = true;
         }
     }
 
@@ -767,7 +772,7 @@ public partial class QuestionPageViewModel : ObservableObject
     private void ShowAnswerResults(Question question)
     {
         var correctColor = "#FF008000";
-        var wrongColor = "#FF800080";
+        var wrongColor = "#dd0426";
 
         question.OptionABgColor = "Transparent";
         question.OptionBBgColor = "Transparent";

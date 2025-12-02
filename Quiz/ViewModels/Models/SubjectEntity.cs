@@ -16,4 +16,6 @@ public class SubjectEntity
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     public int TotalQuestions { get; set; }
+
+    public string Image { get; set; }
 }

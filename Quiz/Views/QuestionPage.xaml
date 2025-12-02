@@ -18,8 +18,12 @@
     </ContentPage.Resources>
 
     <Grid>
+        <ActivityIndicator IsVisible="{Binding IsLoading}"
+                           IsRunning="{Binding IsLoading}"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Center"/>
         <Grid RowDefinitions="Auto, Auto, *" Padding="0,0,0,30" Margin="20,0"
-          IsVisible="{Binding ShowShuffleDialog, Converter={StaticResource InverseBoolConverter}}">
+          IsVisible="{Binding IsVisible}">
 
             <!-- Progress Section -->
             <Border StrokeThickness="0" Grid.Row="0">

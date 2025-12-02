@@ -41,9 +41,10 @@
                         <Label Text="{Binding ResultMessage}"
                                FontSize="32"
                                FontAttributes="Bold"
-                               HorizontalOptions="Center"/>
+                               HorizontalOptions="Center"
+                               TextColor="White"/>
 
-                        <Label Text="{Binding Percentage, StringFormat='{0:F1}%'}"
+                        <Label Text="{Binding Percentage, StringFormat='{0:F1} %'}"
                                FontSize="48"
                                FontAttributes="Bold"
                                HorizontalOptions="Center"
@@ -56,7 +57,7 @@
                         Padding="20"
                         BackgroundColor="{AppThemeBinding Light=White, Dark=#2d2d2d}"
                         StrokeThickness="0">
-                    <Grid RowDefinitions="Auto, Auto, Auto, Auto" RowSpacing="15">
+                    <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto" RowSpacing="15">
 
                         <!-- Total Questions -->
                         <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
@@ -87,14 +88,12 @@
                                    TextColor="Green"
                                    VerticalOptions="Center"/>
                         </Grid>
-
                         <BoxView Grid.Row="3" 
                                  HeightRequest="1" 
-                                 Color="{AppThemeBinding Light=#e0e0e0, Dark=#404040}"
-                                 IsVisible="False"/>
+                                 Color="{AppThemeBinding Light=#e0e0e0, Dark=#404040}"/>
 
                         <!-- Wrong Answers (optional) -->
-                        <!--<Grid Grid.Row="4" ColumnDefinitions="*, Auto">
+                        <Grid Grid.Row="4" ColumnDefinitions="*, Auto">
                             <Label Text="Noto'g'ri javoblar:"
                                    FontSize="18"
                                    TextColor="Red"
@@ -105,7 +104,7 @@
                                    FontAttributes="Bold"
                                    TextColor="Red"
                                    VerticalOptions="Center"/>
-                        </Grid>-->
+                        </Grid>
                     </Grid>
                 </Border>
 

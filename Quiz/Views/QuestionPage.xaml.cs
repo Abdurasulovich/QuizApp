@@ -45,9 +45,4 @@ public partial class QuestionPage : ContentPage
             _viewModel.ScrollToQuestionRequested -= OnScrollToQuestionRequested;
         }
     }
-
-    private void collectionView_Scrolled(object sender, ItemsViewScrolledEventArgs e)
-    {
-
-    }
 }

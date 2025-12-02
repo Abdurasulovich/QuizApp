@@ -11,6 +11,9 @@ public class QuizInitializationService
     private readonly Dictionary<string, string> _subjectFiles = new()
     {
         { "Mintaqaviy iqtisodiyot", "mintaqaviy_iqtisodiyot.docx" },
+        { "Iqtisodiy sotsiologiya", "iqtisodiy_sotsiologiya.docx" },
+        { "Global iqtisodiy rivojlanish", "global_iqtisodiyot.docx" },
+        { "Sanoat iqtisodiyoti", "sanoat_iqtisodiyot.docx" },
     };
 
     public QuizInitializationService(DatabaseService databaseService, DocxParserService docxParserService)
