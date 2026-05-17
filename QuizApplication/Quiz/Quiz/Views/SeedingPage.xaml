@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Quiz.ViewModels"
+             x:Class="Quiz.Views.SeedingPage"
+             x:DataType="vm:SeedingViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#fcfcfc, Dark=#1C1C1E}">
+    <Grid Padding="32" RowDefinitions="*,Auto,Auto,*">
+        <ActivityIndicator Grid.Row="3"
+                           HeightRequest="40"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Color="#0A84FF"/>
+        <Label Grid.Row="1"
+               Text="Savollar bazasi tayyorlanmoqda"
+               FontSize="22"
+               FontAttributes="Bold"
+               HorizontalTextAlignment="Center"
+               TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+        <VerticalStackLayout Grid.Row="2" Spacing="14" Padding="0,24,0,0">
+            <Label Text="{Binding Stage}"
+                   FontSize="15"
+                   TextColor="#8E8E93"
+                   HorizontalTextAlignment="Center" />
+            <Border HeightRequest="10"
+                    StrokeShape="RoundRectangle 15"
+                    StrokeThickness="0">
+                
+            <ProgressBar Progress="{Binding ProgressFraction}"
+                         ProgressColor="#0A84FF"
+                         HeightRequest="6" 
+                         ScaleY="10"/>
+            </Border>
+            <Label HorizontalTextAlignment="Center"
+                   FontSize="13"
+                   TextColor="#8E8E93">
+                <Label.Text>
+                    <MultiBinding StringFormat="{}{0} / {1}">
+                        <Binding Path="Current" />
+                        <Binding Path="Total" />
+                    </MultiBinding>
+                </Label.Text>
+            </Label>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

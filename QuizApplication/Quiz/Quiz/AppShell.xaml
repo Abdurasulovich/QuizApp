@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Quiz.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:Quiz.Views"
+    xmlns:ct="clr-namespace:Quiz.Controls"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False"
+    ct:CustomStatusBarBehavior.StatusBarStyle="{AppThemeBinding Light=DarkContent, Dark=LightContent}"
+    ct:CustomNavigationBarBehavior.NavigationBarStyle="{AppThemeBinding Light=DarkContent, Dark=LightContent}">
+
+    <ShellContent
+     Title="Seeding"
+     ContentTemplate="{DataTemplate views:SeedingPage}"
+     Route="seeding" />
+
+    <ShellContent
+     Title="Home"
+     ContentTemplate="{DataTemplate views:HomePage}"
+     Route="home" />
+
+</Shell>

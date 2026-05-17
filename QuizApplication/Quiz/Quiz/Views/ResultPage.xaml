@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Quiz.ViewModels"
+             xmlns:converters="clr-namespace:Quiz.Converters"
+             x:Class="Quiz.Views.ResultPage"
+             x:DataType="vm:ResultViewModel"
+             BackgroundColor="{AppThemeBinding Light=#F2F2F7, Dark=#1C1C1E}">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:PercentageToProgressConverter x:Key="PercentageToProgressConverter"/>
+            <!-- boshqa converterlar... -->
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="Auto, *, Auto" Padding="20,20,20,0">
+
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" Spacing="10" Margin="0,40,0,20">
+            <Label Text="Quiz yakunlandi!"
+               FontSize="28"
+               FontAttributes="Bold"
+               HorizontalOptions="Center"/>
+        </VerticalStackLayout>
+
+        <!-- Results -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="20" VerticalOptions="Center">
+
+                <!-- Result Message -->
+                <Border StrokeShape="RoundRectangle 20"
+                    Padding="30"
+                    BackgroundColor="{Binding ResultColor}"
+                    StrokeThickness="0">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding ResultMessage}"
+                           FontSize="32"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="White"/>
+
+                        <Label Text="{Binding Percentage, StringFormat='{0:F1} %'}"
+                           FontSize="48"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="White"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Statistics -->
+                <Border StrokeShape="RoundRectangle 15"
+                    Padding="20"
+                    BackgroundColor="{AppThemeBinding Light=White, Dark=#2d2d2d}"
+                    StrokeThickness="0">
+                    <Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto" RowSpacing="15">
+
+                        <!-- Total Questions -->
+                        <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+                            <Label Text="Jami savollar:"
+                               FontSize="18"
+                               VerticalOptions="Center"/>
+                            <Label Grid.Column="1"
+                               Text="{Binding Total}"
+                               FontSize="24"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"/>
+                        </Grid>
+
+                        <BoxView Grid.Row="1" 
+                             HeightRequest="1" 
+                             Color="{AppThemeBinding Light=#e0e0e0, Dark=#404040}"/>
+
+                        <!-- Correct Answers -->
+                        <Grid Grid.Row="2" ColumnDefinitions="*, Auto">
+                            <Label Text="To'g'ri javoblar:"
+                               FontSize="18"
+                               TextColor="#34C759"
+                               VerticalOptions="Center"/>
+                            <Label Grid.Column="1"
+                               Text="{Binding Correct}"
+                               FontSize="24"
+                               FontAttributes="Bold"
+                               TextColor="#34C759"
+                               VerticalOptions="Center"/>
+                        </Grid>
+                        <BoxView Grid.Row="3" 
+                             HeightRequest="1" 
+                             Color="{AppThemeBinding Light=#e0e0e0, Dark=#404040}"/>
+
+                        <!-- Wrong Answers (optional) -->
+                        <Grid Grid.Row="4" ColumnDefinitions="*, Auto">
+                            <Label Text="Noto'g'ri javoblar:"
+                               FontSize="18"
+                               TextColor="#FF3B30"
+                               VerticalOptions="Center"/>
+                            <Label Grid.Column="1"
+                               Text="{Binding Wrong}"
+                               FontSize="24"
+                               FontAttributes="Bold"
+                               TextColor="#FF3B30"
+                               VerticalOptions="Center"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Progress Bar -->
+                <Border StrokeShape="RoundRectangle 15"
+                    Padding="20"
+                    BackgroundColor="{AppThemeBinding Light=White, Dark=#2d2d2d}"
+                    StrokeThickness="0">
+                    <VerticalStackLayout Spacing="20">
+                        <Label Text="Muvaffaqiyat darajasi"
+                           FontSize="16"
+                           HorizontalOptions="Center"
+                           Opacity="0.7"/>
+                        <Border StrokeShape="RoundRectangle 20"
+                                Padding="0"
+                                HeightRequest="10"
+                                StrokeThickness="0">
+                            <ProgressBar Progress="{Binding Percentage, Converter={StaticResource PercentageToProgressConverter}}"
+                                 ProgressColor="{Binding ResultColor}"
+                                         BackgroundColor="{AppThemeBinding Light=#F2F2F7, Dark=#1C1C1E}"
+                                 HeightRequest="20"
+                                 ScaleY="10"/>
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Action Buttons -->
+        <Grid Grid.Row="2" ColumnDefinitions="*, *" VerticalOptions="End" ColumnSpacing="10" Margin="0,20">
+            <Button Grid.Column="0"
+                Text="Bosh sahifa"
+                Command="{Binding HomeCommand}"
+                BackgroundColor="{AppThemeBinding Light=#e0e0e0, Dark=#404040}"
+                TextColor="{AppThemeBinding Light=Black, Dark=White}"/>
+
+            <Button Grid.Column="1"
+                Text="Qayta topshirish"
+                    TextColor="White"
+                BackgroundColor="#0A84FF">
+                <Button.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding RetryCommand}"
+                                      CommandParameter="{Binding .}"/>
+                </Button.GestureRecognizers>
+            </Button>
+        </Grid>
+    </Grid>
+</ContentPage>

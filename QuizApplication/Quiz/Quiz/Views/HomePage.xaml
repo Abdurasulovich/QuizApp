@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Quiz.ViewModels"
+             x:Class="Quiz.Views.HomePage"
+             x:DataType="vm:HomeViewModel"
+             BackgroundColor="{AppThemeBinding Light=#fcfcfc, Dark=#1C1C1E}"
+             Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*">
+        <Label Grid.Row="0"
+               Text="Test bo'limlari"
+               FontSize="28"
+               FontAttributes="Bold"
+               Padding="20,16,20,8"
+               TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+
+        <CollectionView ItemsSource="{Binding Sections}" Grid.Row="1">
+            <CollectionView.EmptyView>
+                <Label Text="Bo'limlar topilmadi"
+                           HorizontalTextAlignment="Center"
+                           TextColor="#8E8E93"
+                           Margin="0,80,0,0" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:SectionItem">
+                    <Border StrokeThickness="0.5"
+                                Margin="16,6"
+                                Padding="16,14"
+                                StrokeShape="RoundRectangle 14">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=OpenSectionCommand}"
+                                    CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
+                            <Label Grid.Row="0" Grid.Column="0"
+                                       Text="{Binding Title, StringFormat='Savollar {0}'}"
+                                       FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+                            <Label Grid.Row="1" Grid.Column="0"
+                                       Text="{Binding ProgressText}"
+                                       FontSize="13"
+                                       TextColor="{AppThemeBinding Light=#454955, Dark=#fcfcfc}" />
+                            <Label Grid.Row="0" Grid.Column="1" Grid.RowSpan="2"
+                                       Text="›"
+                                       FontSize="22"
+                                       TextColor="#C7C7CC"
+                                       VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
