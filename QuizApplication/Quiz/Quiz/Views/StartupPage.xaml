@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Quiz.ViewModels"
+             x:Class="Quiz.Views.StartupPage"
+             x:DataType="vm:StartupViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#fcfcfc, Dark=#1C1C1E}">
+    <Grid Padding="32" RowDefinitions="*,Auto,Auto,Auto,*">
+        <Label Grid.Row="1"
+               Text="Testlar yuklanmoqda"
+               FontSize="22"
+               FontAttributes="Bold"
+               HorizontalTextAlignment="Center"
+               TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+
+        <VerticalStackLayout Grid.Row="2" Spacing="14" Padding="0,24,0,0">
+            <Label Text="{Binding Stage}"
+                   FontSize="15"
+                   TextColor="#8E8E93"
+                   HorizontalTextAlignment="Center" />
+            <Border HeightRequest="10"
+                    StrokeShape="RoundRectangle 15"
+                    StrokeThickness="0"
+                    IsVisible="{Binding IsBusy}">
+                <ProgressBar Progress="{Binding ProgressFraction}"
+                             ProgressColor="#0A84FF"
+                             HeightRequest="6"
+                             ScaleY="10" />
+            </Border>
+            <ActivityIndicator HeightRequest="40"
+                               IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#0A84FF" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.Row="3" Spacing="16" Padding="0,16,0,0" IsVisible="{Binding HasError}">
+            <Border StrokeThickness="0"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="16"
+                    BackgroundColor="{AppThemeBinding Light=#FFECEB, Dark=#3A1F1E}">
+                <Label Text="{Binding ErrorMessage}"
+                       FontSize="14"
+                       TextColor="#FF3B30"
+                       HorizontalTextAlignment="Center" />
+            </Border>
+            <Button Text="Qayta urinish"
+                    Command="{Binding RunCommand}"
+                    BackgroundColor="#0A84FF"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    HeightRequest="48" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

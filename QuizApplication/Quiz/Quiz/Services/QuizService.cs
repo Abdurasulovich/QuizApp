@@ -13,34 +13,44 @@ public class QuizService : IQuizService
         _factory = factory;
     }
 
-    public async Task<List<QuizSection>> GetSectionsWithProgressAsync()
+    public async Task<List<Subject>> GetSubjectsAsync()
     {
         await using var db = await _factory.CreateDbContextAsync();
-        return await db.Sections
-            .Include(s => s.Progress)
-            .OrderBy(s => s.StartIndex)
+        return await db.Subjects
+            .OrderBy(s => s.Title)
             .AsNoTracking()
             .ToListAsync();
     }
 
-    public async Task<List<Question>> GetQuestionsForSectionAsync(int sectionId)
+    public async Task<Subject?> GetSubjectAsync(int subjectId)
     {
         await using var db = await _factory.CreateDbContextAsync();
-        return await db.Questions
-            .Where(q => q.SectionId == sectionId)
-            .Include(q => q.Options)
-            .Include(q=>q.Section)
-            .OrderBy(q => q.OrderInSection)
-            .AsNoTracking()
-            .ToListAsync();
+        return await db.Subjects.AsNoTracking().FirstOrDefaultAsync(s => s.Id == subjectId);
     }
 
-    public async Task<Question?> GetQuestionAsync(int questionId)
+    public async Task<List<Question>> GetQuestionsForTestAsync(int subjectId, int? count, bool shuffle)
     {
         await using var db = await _factory.CreateDbContextAsync();
-        return await db.Questions
+
+        var ids = await db.Questions
+            .Where(q => q.SubjectId == subjectId)
+            .OrderBy(q => q.Order)
+            .Select(q => q.Id)
+            .ToListAsync();
+
+        if (count is int n && n > 0 && n < ids.Count)
+            ids = ids.OrderBy(_ => Random.Shared.Next()).Take(n).ToList();
+
+        var byId = await db.Questions
+            .Where(q => ids.Contains(q.Id))
             .Include(q => q.Options)
             .AsNoTracking()
-            .FirstOrDefaultAsync(q => q.Id == questionId);
+            .ToDictionaryAsync(q => q.Id);
+
+        var questions = ids.Where(byId.ContainsKey).Select(id => byId[id]);
+
+        return shuffle
+            ? questions.OrderBy(_ => Random.Shared.Next()).ToList()
+            : questions.OrderBy(q => q.Order).ToList();
     }
 }

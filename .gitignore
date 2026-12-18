@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/QuizApplication/Quiz/Quiz/Resources/Raw/Tadqiqot_usullari_va_ko'nikmalari.docx
+*.docx

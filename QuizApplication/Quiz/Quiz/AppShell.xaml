@@ -11,9 +11,9 @@
     ct:CustomNavigationBarBehavior.NavigationBarStyle="{AppThemeBinding Light=DarkContent, Dark=LightContent}">
 
     <ShellContent
-     Title="Seeding"
-     ContentTemplate="{DataTemplate views:SeedingPage}"
-     Route="seeding" />
+     Title="Startup"
+     ContentTemplate="{DataTemplate views:StartupPage}"
+     Route="startup" />
 
     <ShellContent
      Title="Home"

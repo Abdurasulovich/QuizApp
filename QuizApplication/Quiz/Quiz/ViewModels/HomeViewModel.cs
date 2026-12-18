@@ -8,32 +8,40 @@ namespace Quiz.ViewModels;
 public partial class HomeViewModel : ObservableObject
 {
     private readonly IQuizService _quiz;
-    private readonly IProgressService _progress;
+    private readonly IResultService _results;
+    private readonly ISubjectSyncService _sync;
 
     [ObservableProperty] private bool isBusy;
+    [ObservableProperty] private bool isRefreshing;
+    [ObservableProperty] private string? statusMessage;
 
-    public ObservableCollection<SectionItem> Sections { get; } = new();
+    public bool HasStatus => !string.IsNullOrEmpty(StatusMessage);
 
-    public HomeViewModel(IQuizService quiz, IProgressService progress)
+    public ObservableCollection<SubjectItem> Subjects { get; } = new();
+
+    public HomeViewModel(IQuizService quiz, IResultService results, ISubjectSyncService sync)
     {
         _quiz = quiz;
-        _progress = progress;
+        _results = results;
+        _sync = sync;
     }
 
-    [RelayCommand]
+    partial void OnStatusMessageChanged(string? value) => OnPropertyChanged(nameof(HasStatus));
+
     public async Task LoadAsync()
     {
         if (IsBusy) return;
         IsBusy = true;
         try
         {
-            Sections.Clear();
-            var list = await _quiz.GetSectionsWithProgressAsync();
-            foreach (var s in list)
-            {
-                int count = s.EndIndex - s.StartIndex + 1;
-                Sections.Add(SectionItem.From(s, count));
-            }
+            var subjects = await _quiz.GetSubjectsAsync();
+            var latest = await _results.GetLatestBySubjectAsync();
+
+            Subjects.Clear();
+            foreach (var s in subjects)
+                Subjects.Add(SubjectItem.From(s, latest.GetValueOrDefault(s.Id)));
+
+            StatusMessage = DescribeSync(_sync.LastResult);
         }
         finally
         {
@@ -41,18 +49,41 @@ public partial class HomeViewModel : ObservableObject
         }
     }
 
+    /// <summary>Pull-to-refresh: download new or changed tests from Google Drive.</summary>
     [RelayCommand]
-    private async Task OpenSectionAsync(SectionItem? item)
+    private async Task RefreshAsync()
+    {
+        try
+        {
+            await Task.Run(() => _sync.SyncAsync());
+            await LoadAsync();
+        }
+        finally
+        {
+            IsRefreshing = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenSubjectAsync(SubjectItem? item)
     {
         if (item is null) return;
+        await Shell.Current.GoToAsync($"setup?subjectId={item.Id}");
+    }
 
-        var page = Shell.Current?.CurrentPage;
+    [RelayCommand]
+    private async Task OpenHistoryAsync()
+    {
+        await Shell.Current.GoToAsync("history");
+    }
 
-        if (item.IsCompleted && page is not null)
-        {
-            await _progress.ResetAsync(item.Id);
-        }
-
-        await Shell.Current!.GoToAsync($"quiz?sectionId={item.Id}");
+    private static string? DescribeSync(SyncResult? r)
+    {
+        if (r is null) return null;
+        if (!r.Success)
+            return $"Internet yo'q yoki Drive xatosi — saqlangan testlar ko'rsatilmoqda.\n{r.Error}";
+        if (r.Warnings.Count > 0)
+            return string.Join("\n", r.Warnings);
+        return null;
     }
 }

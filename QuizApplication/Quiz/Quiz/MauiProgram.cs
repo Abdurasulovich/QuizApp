@@ -21,20 +21,26 @@ namespace Quiz
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
             builder.Services.AddDbContextFactory<QuizDbContext>();
+            builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(60) });
 
-            builder.Services.AddSingleton<ISeedingService, SeedingService>();
+            builder.Services.AddSingleton<IDriveService, GoogleDriveService>();
+            builder.Services.AddSingleton<ISubjectSyncService, SubjectSyncService>();
             builder.Services.AddSingleton<IQuizService, QuizService>();
-            builder.Services.AddSingleton<IProgressService, ProgressService>();
+            builder.Services.AddSingleton<IResultService, ResultService>();
 
-            builder.Services.AddTransient<SeedingViewModel>();
+            builder.Services.AddTransient<StartupViewModel>();
             builder.Services.AddTransient<HomeViewModel>();
+            builder.Services.AddTransient<QuizSetupViewModel>();
             builder.Services.AddTransient<QuizViewModel>();
             builder.Services.AddTransient<ResultViewModel>();
+            builder.Services.AddTransient<HistoryViewModel>();
 
-            builder.Services.AddTransient<SeedingPage>();
+            builder.Services.AddTransient<StartupPage>();
             builder.Services.AddTransient<HomePage>();
+            builder.Services.AddTransient<QuizSetupPage>();
             builder.Services.AddTransient<QuizPage>();
             builder.Services.AddTransient<ResultPage>();
+            builder.Services.AddTransient<HistoryPage>();
 #if DEBUG
             builder.Logging.AddDebug();
 #endif

@@ -1,0 +1,7 @@
+# Release signing key: never commit it, but keep a backup copy somewhere safe.
+signing/
+*.keystore
+*.jks
+
+# APKs built by build-apk.ps1
+publish/

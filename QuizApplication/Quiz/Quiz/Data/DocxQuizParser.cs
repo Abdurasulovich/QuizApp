@@ -10,15 +10,11 @@ public static class DocxQuizParser
     private const string OptionSeparator = "=====";
     private const string CorrectMarker = "#";
 
-    public static async Task<List<ParsedQuestion>> ParseAsync(string assetFileName)
+    /// <summary>Parses a .docx file given as bytes (e.g. downloaded from Google Drive).</summary>
+    public static List<ParsedQuestion> Parse(byte[] docxBytes)
     {
-        await using var asset = await FileSystem.OpenAppPackageFileAsync(assetFileName);
-        using var ms = new MemoryStream();
-        await asset.CopyToAsync(ms);
-        ms.Position = 0;
-
-        string fullText = ExtractText(ms);
-        return ParseText(fullText);
+        using var ms = new MemoryStream(docxBytes, writable: false);
+        return ParseText(ExtractText(ms));
     }
 
     private static string ExtractText(Stream docxStream)

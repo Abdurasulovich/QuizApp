@@ -31,7 +31,8 @@
 		<ApplicationTitle>Quiz</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.companyname.quiz</ApplicationId>
+		<!-- Keep this (and the signing key) the same forever, or phones cannot update the app. -->
+		<ApplicationId>uz.quizapp.tests</ApplicationId>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
@@ -45,6 +46,14 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+	</PropertyGroup>
+
+	<!-- Android release: one .apk file that can be sent in a chat and installed directly (no Play Store).
+	     Build it with build-apk.ps1 in the QuizApplication folder. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' And $(TargetFramework.Contains('-android'))">
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+		<!-- Real phones only (64- and 32-bit ARM); keeps the file smaller. -->
+		<RuntimeIdentifiers>android-arm64;android-arm</RuntimeIdentifiers>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -85,7 +94,7 @@
 	  <MauiXaml Update="Views\ResultPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Views\SeedingPage.xaml">
+	  <MauiXaml Update="Views\StartupPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	</ItemGroup>

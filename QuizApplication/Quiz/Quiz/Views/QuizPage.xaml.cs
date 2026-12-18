@@ -19,10 +19,11 @@ public partial class QuizPage : ContentPage
         await _vm.InitializeAsync();
     }
 
-    protected override async void OnDisappearing()
+    // Android back button: ask before leaving so a test is not lost by accident.
+    protected override bool OnBackButtonPressed()
     {
-        base.OnDisappearing();
-        await _vm.PersistAsync();
+        _vm.FinishCommand.Execute(null);
+        return true;
     }
 
     private void OnRequestScrollToNav(int index)

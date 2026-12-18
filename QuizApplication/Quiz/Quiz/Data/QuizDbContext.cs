@@ -5,31 +5,31 @@ namespace Quiz.Data;
 
 public class QuizDbContext : DbContext
 {
-    public DbSet<QuizSection> Sections => Set<QuizSection>();
+    public DbSet<Subject> Subjects => Set<Subject>();
     public DbSet<Question> Questions => Set<Question>();
     public DbSet<AnswerOption> Options => Set<AnswerOption>();
-    public DbSet<UserProgress> Progress => Set<UserProgress>();
+    public DbSet<TestResult> Results => Set<TestResult>();
 
-    public static string DbPath => Path.Combine(FileSystem.AppDataDirectory, "quiz.db");
+    // New file name: the schema changed, and EnsureCreated does not migrate old files.
+    public static string DbPath => Path.Combine(FileSystem.AppDataDirectory, "quiz_v2.db");
+    public static string LegacyDbPath => Path.Combine(FileSystem.AppDataDirectory, "quiz.db");
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite($"Data Source={DbPath}");
+        optionsBuilder.UseSqlite($"Data Source={DbPath};Foreign Keys=True");
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<QuizSection>()
+        modelBuilder.Entity<Subject>()
             .HasMany(s => s.Questions)
-            .WithOne(q => q.Section)
-            .HasForeignKey(q => q.SectionId)
+            .WithOne(q => q.Subject)
+            .HasForeignKey(q => q.SubjectId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<QuizSection>()
-            .HasOne(s => s.Progress)
-            .WithOne(p => p.Section)
-            .HasForeignKey<UserProgress>(p => p.SectionId)
-            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Subject>()
+            .HasIndex(s => s.SourceId)
+            .IsUnique();
 
         modelBuilder.Entity<Question>()
             .HasMany(q => q.Options)
@@ -38,6 +38,9 @@ public class QuizDbContext : DbContext
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Question>()
-            .HasIndex(q => new { q.SectionId, q.OrderInSection });
+            .HasIndex(q => new { q.SubjectId, q.Order });
+
+        modelBuilder.Entity<TestResult>()
+            .HasIndex(r => r.FinishedAt);
     }
 }

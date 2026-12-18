@@ -3,23 +3,27 @@ using CommunityToolkit.Mvvm.Input;
 using Quiz.Models;
 using Quiz.Services;
 using System.Collections.ObjectModel;
-using System.Text.Json;
 
 namespace Quiz.ViewModels;
 
-[QueryProperty(nameof(SectionId), "sectionId")]
+[QueryProperty(nameof(SubjectId), "subjectId")]
+[QueryProperty(nameof(Count), "count")]
+[QueryProperty(nameof(ShuffleFlag), "shuffle")]
 public partial class QuizViewModel : ObservableObject
 {
     private readonly IQuizService _quiz;
-    private readonly IProgressService _progressSvc;
+    private readonly IResultService _results;
 
     private List<Question> _questions = new();
-    private UserProgress _progress = null!;
-    private Dictionary<int, int> _answers = new();
-    private readonly Dictionary<int, List<int>> _shuffleCache = new();
-    private readonly Random _rng = new();
+    private readonly Dictionary<int, int> _answers = new();          // questionId → optionId
+    private readonly Dictionary<int, List<int>> _shuffleCache = new(); // questionId → option order
+    private DateTime _startedAt;
+    private bool _initialized;
+    private bool _finished;
 
-    [ObservableProperty] private int sectionId;
+    [ObservableProperty] private int subjectId;
+    [ObservableProperty] private int count;
+    [ObservableProperty] private int shuffleFlag = 1;
     [ObservableProperty] private string title = string.Empty;
     [ObservableProperty] private string questionText = string.Empty;
     [ObservableProperty] private int currentIndex;
@@ -34,30 +38,31 @@ public partial class QuizViewModel : ObservableObject
 
     public event Action<int>? RequestScrollToNav;
 
-    public QuizViewModel(IQuizService quiz, IProgressService progressSvc)
+    public QuizViewModel(IQuizService quiz, IResultService results)
     {
         _quiz = quiz;
-        _progressSvc = progressSvc;
+        _results = results;
     }
 
     public async Task InitializeAsync()
     {
-        if (IsBusy) return;
+        if (_initialized || IsBusy) return;
         IsBusy = true;
         try
         {
+            var subject = await _quiz.GetSubjectAsync(SubjectId);
+            Title = subject?.Title ?? "Test";
+
+            _questions = await _quiz.GetQuestionsForTestAsync(
+                SubjectId, Count > 0 ? Count : null, ShuffleFlag != 0);
+            _answers.Clear();
             _shuffleCache.Clear();
-            _questions = await _quiz.GetQuestionsForSectionAsync(SectionId);
-            _progress = await _progressSvc.GetOrCreateAsync(SectionId);
-            _answers = DeserializeAnswers(_progress.AnswersJson);
+            _startedAt = DateTime.Now;
+            _initialized = true;
 
             TotalQuestions = _questions.Count;
-            Title = TotalQuestions > 0
-                ? $"Bo'lim {_questions[0].Section?.Title ?? string.Empty}".TrimEnd()
-                : "Bo'lim";
-
             BuildNav();
-            LoadQuestion(Math.Clamp(_progress.LastQuestionIndex, 0, Math.Max(0, TotalQuestions - 1)));
+            LoadQuestion(0);
         }
         finally
         {
@@ -69,15 +74,7 @@ public partial class QuizViewModel : ObservableObject
     {
         Nav.Clear();
         for (int i = 0; i < TotalQuestions; i++)
-        {
-            var item = new NavItem { Index = i };
-            if (_answers.TryGetValue(_questions[i].Id, out var selectedOptId))
-            {
-                item.IsAnswered = true;
-                item.IsCorrect = _questions[i].Options.Any(o => o.Id == selectedOptId && o.IsCorrect);
-            }
-            Nav.Add(item);
-        }
+            Nav.Add(new NavItem { Index = i });
     }
 
     private void LoadQuestion(int index)
@@ -92,30 +89,22 @@ public partial class QuizViewModel : ObservableObject
         if (_shuffleCache.TryGetValue(q.Id, out var cachedOrder))
         {
             var byId = q.Options.ToDictionary(o => o.Id);
-            shuffled = cachedOrder
-                .Where(byId.ContainsKey)
-                .Select(id => byId[id])
-                .ToList();
+            shuffled = cachedOrder.Where(byId.ContainsKey).Select(id => byId[id]).ToList();
         }
         else
         {
-            shuffled = q.Options.OrderBy(_ => _rng.Next()).ToList();
+            shuffled = q.Options.OrderBy(_ => Random.Shared.Next()).ToList();
             _shuffleCache[q.Id] = shuffled.Select(o => o.Id).ToList();
         }
 
+        foreach (var old in Options) old.Dispose();
         Options.Clear();
 
-        _answers.TryGetValue(q.Id, out int selectedOptId);
-        bool answered = selectedOptId != 0;
+        bool answered = _answers.TryGetValue(q.Id, out int selectedOptId);
 
         foreach (var o in shuffled)
         {
-            var item = new OptionItem
-            {
-                Id = o.Id,
-                Text = o.Text,
-                IsCorrect = o.IsCorrect
-            };
+            var item = new OptionItem { Id = o.Id, Text = o.Text, IsCorrect = o.IsCorrect };
             if (answered)
             {
                 if (o.Id == selectedOptId)
@@ -142,50 +131,19 @@ public partial class QuizViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task FinishAsync()
-    {
-        var page = Shell.Current?.CurrentPage;
-        if (page is null) return;
-
-        bool confirm = await page.DisplayAlertAsync(
-            "Yakunlash",
-            "Quizni hozir yakunlashni xohlaysizmi? Joriy natijangiz ko'rsatiladi.",
-            "Ha, yakunlash",
-            "Davom etish");
-
-        if (!confirm) return;
-
-        if (_progress is not null)
-        {
-            _progress.AnswersJson = JsonSerializer.Serialize(_answers);
-            await _progressSvc.SaveAsync(_progress);
-        }
-
-        int correct = _progress?.CorrectCount ?? 0;
-        int wrong = _progress?.WrongCount ?? 0;
-        int total = TotalQuestions == 0 ? 1 : TotalQuestions;
-        double percentage = (double)correct / _questions.Count() * 100;
-
-        await Shell.Current!.GoToAsync(
-            $"result?sectionId={SectionId}&correct={correct}&wrong={wrong}&percentage={percentage}&total={total}");
-    }
-
-    [RelayCommand]
     private async Task SelectAsync(OptionItem? opt)
     {
-        if (opt is null || IsAnswered) return;
+        if (opt is null || IsAnswered || _finished) return;
 
         IsAnswered = true;
         opt.IsSelected = true;
         if (opt.IsCorrect)
         {
             opt.RevealCorrect = true;
-            _progress.CorrectCount++;
         }
         else
         {
             opt.RevealWrong = true;
-            _progress.WrongCount++;
             foreach (var o in Options.Where(o => o.IsCorrect)) o.RevealCorrect = true;
         }
 
@@ -196,25 +154,87 @@ public partial class QuizViewModel : ObservableObject
         nav.IsAnswered = true;
         nav.IsCorrect = opt.IsCorrect;
 
-        if (CurrentIndex >= _progress.LastQuestionIndex)
-            _progress.LastQuestionIndex = CurrentIndex;
-
-        _progress.AnswersJson = JsonSerializer.Serialize(_answers);
-        _progress.IsCompleted = _answers.Count >= TotalQuestions;
-        await _progressSvc.SaveAsync(_progress);
-
         await Task.Delay(1000);
 
-        if (_progress.IsCompleted)
+        if (_answers.Count >= TotalQuestions)
         {
-            var percentage = (double)_progress.CorrectCount / TotalQuestions * 100;
-            await Shell.Current.GoToAsync(
-                $"result?sectionId={SectionId}&correct={_progress.CorrectCount}&wrong={_progress.WrongCount}&percentage={percentage}");
+            await CompleteAsync();
             return;
         }
 
-        if (CurrentIndex < TotalQuestions - 1)
-            LoadQuestion(CurrentIndex + 1);
+        // Go to the next unanswered question (wraps around to skipped ones).
+        int next = NextUnansweredIndex(CurrentIndex);
+        if (next >= 0) LoadQuestion(next);
+    }
+
+    private int NextUnansweredIndex(int from)
+    {
+        for (int step = 1; step <= TotalQuestions; step++)
+        {
+            int i = (from + step) % TotalQuestions;
+            if (!_answers.ContainsKey(_questions[i].Id)) return i;
+        }
+        return -1;
+    }
+
+    [RelayCommand]
+    private async Task FinishAsync()
+    {
+        if (_finished) return;
+        var page = Shell.Current?.CurrentPage;
+        if (page is null) return;
+
+        if (_answers.Count == 0)
+        {
+            bool leave = await page.DisplayAlertAsync(
+                "Chiqish",
+                "Hali birorta savolga javob bermadingiz. Testdan chiqasizmi? Natija saqlanmaydi.",
+                "Ha, chiqish",
+                "Davom etish");
+            if (leave) await Shell.Current!.GoToAsync("..");
+            return;
+        }
+
+        int unanswered = TotalQuestions - _answers.Count;
+        string message = unanswered > 0
+            ? $"{unanswered} ta savolga javob berilmagan. Testni yakunlaysizmi? Javobsiz savollar noto'g'ri hisoblanadi."
+            : "Testni yakunlaysizmi?";
+
+        bool confirm = await page.DisplayAlertAsync("Yakunlash", message, "Ha, yakunlash", "Davom etish");
+        if (!confirm) return;
+
+        await CompleteAsync();
+    }
+
+    private async Task CompleteAsync()
+    {
+        if (_finished) return;
+        _finished = true;
+
+        int correct = 0;
+        foreach (var q in _questions)
+        {
+            if (_answers.TryGetValue(q.Id, out var optId) && q.Options.Any(o => o.Id == optId && o.IsCorrect))
+                correct++;
+        }
+        int answered = _answers.Count;
+
+        var result = await _results.SaveAsync(new TestResult
+        {
+            SubjectId = SubjectId,
+            SubjectTitle = Title,
+            TotalQuestions = TotalQuestions,
+            CorrectCount = correct,
+            WrongCount = answered - correct,
+            UnansweredCount = TotalQuestions - answered,
+            Percentage = TotalQuestions == 0 ? 0 : (double)correct / TotalQuestions * 100,
+            Shuffled = ShuffleFlag != 0,
+            StartedAt = _startedAt,
+            FinishedAt = DateTime.Now
+        });
+
+        // Replace the quiz (and setup) pages with the result page; Back then goes home.
+        await Shell.Current.GoToAsync($"//home/result?resultId={result.Id}");
     }
 
     [RelayCommand]
@@ -234,25 +254,5 @@ public partial class QuizViewModel : ObservableObject
     {
         if (item is null) return;
         LoadQuestion(item.Index);
-    }
-
-    public async Task PersistAsync()
-    {
-        if (_progress is null) return;
-        _progress.AnswersJson = JsonSerializer.Serialize(_answers);
-        await _progressSvc.SaveAsync(_progress);
-    }
-
-    private static Dictionary<int, int> DeserializeAnswers(string json)
-    {
-        if (string.IsNullOrWhiteSpace(json) || json == "{}") return new();
-        try
-        {
-            return JsonSerializer.Deserialize<Dictionary<int, int>>(json) ?? new();
-        }
-        catch
-        {
-            return new();
-        }
     }
 }

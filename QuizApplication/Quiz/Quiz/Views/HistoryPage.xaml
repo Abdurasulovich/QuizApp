@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Quiz.ViewModels"
+             x:Class="Quiz.Views.HistoryPage"
+             x:DataType="vm:HistoryViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#fcfcfc, Dark=#1C1C1E}">
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Padding="8,12,16,0">
+            <Button Text="‹"
+                    FontSize="28"
+                    Command="{Binding BackCommand}"
+                    BackgroundColor="Transparent"
+                    TextColor="#0A84FF"
+                    WidthRequest="44"
+                    Padding="0" />
+            <Label Grid.Column="1"
+                   Text="Natijalar"
+                   FontSize="26"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+            <Button Grid.Column="2"
+                    Text="Tozalash"
+                    Command="{Binding ClearCommand}"
+                    IsVisible="{Binding HasResults}"
+                    BackgroundColor="Transparent"
+                    TextColor="#FF3B30"
+                    FontSize="14" />
+        </Grid>
+
+        <Label Grid.Row="1"
+               Text="{Binding SummaryText}"
+               FontSize="14"
+               Padding="20,0,20,8"
+               TextColor="#8E8E93" />
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Results}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label Text="Hali natijalar yo'q. Test topshiring!"
+                       HorizontalTextAlignment="Center"
+                       TextColor="#8E8E93"
+                       Margin="32,80,32,0" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ResultItem">
+                    <Border StrokeThickness="0.5"
+                            Stroke="{AppThemeBinding Light=#E5E5EA, Dark=#3A3A3C}"
+                            BackgroundColor="{AppThemeBinding Light=White, Dark=#2C2C2E}"
+                            Margin="16,6"
+                            Padding="16,12"
+                            StrokeShape="RoundRectangle 14">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=OpenCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="3" ColumnSpacing="12">
+                            <Label Grid.Row="0"
+                                   Text="{Binding Title}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+                            <Label Grid.Row="1"
+                                   Text="{Binding ScoreText}"
+                                   FontSize="13"
+                                   TextColor="{AppThemeBinding Light=#454955, Dark=#C7C7CC}" />
+                            <Label Grid.Row="2"
+                                   Text="{Binding DateText}"
+                                   FontSize="12"
+                                   TextColor="#8E8E93" />
+                            <Label Grid.Column="1" Grid.RowSpan="3"
+                                   Text="{Binding PercentText}"
+                                   FontSize="22"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   TextColor="{Binding PercentColor}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

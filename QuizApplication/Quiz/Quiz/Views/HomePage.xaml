@@ -6,51 +6,100 @@
              x:DataType="vm:HomeViewModel"
              BackgroundColor="{AppThemeBinding Light=#fcfcfc, Dark=#1C1C1E}"
              Shell.NavBarIsVisible="False">
-    <Grid RowDefinitions="Auto,*">
-        <Label Grid.Row="0"
-               Text="Test bo'limlari"
-               FontSize="28"
-               FontAttributes="Bold"
-               Padding="20,16,20,8"
-               TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
 
-        <CollectionView ItemsSource="{Binding Sections}" Grid.Row="1">
-            <CollectionView.EmptyView>
-                <Label Text="Bo'limlar topilmadi"
-                           HorizontalTextAlignment="Center"
-                           TextColor="#8E8E93"
-                           Margin="0,80,0,0" />
-            </CollectionView.EmptyView>
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="vm:SectionItem">
-                    <Border StrokeThickness="0.5"
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Padding="20,16,16,0">
+            <Label Text="Fanni tanlang"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+            <Button Grid.Column="1"
+                    Text="Natijalar"
+                    Command="{Binding OpenHistoryCommand}"
+                    BackgroundColor="{AppThemeBinding Light=#E5F0FF, Dark=#16324F}"
+                    TextColor="#0A84FF"
+                    FontSize="14"
+                    FontAttributes="Bold"
+                    Padding="14,0"
+                    HeightRequest="38"
+                    CornerRadius="10" />
+        </Grid>
+
+        <Label Grid.Row="1"
+               Text="Yangilash uchun pastga torting"
+               FontSize="13"
+               Padding="20,4,20,8"
+               TextColor="#8E8E93" />
+
+        <!-- Offline / warning banner -->
+        <Border Grid.Row="2"
+                IsVisible="{Binding HasStatus}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 12"
+                Margin="16,0,16,8"
+                Padding="14,10"
+                BackgroundColor="{AppThemeBinding Light=#FFF4E5, Dark=#3A2E1A}">
+            <Label Text="{Binding StatusMessage}"
+                   FontSize="13"
+                   TextColor="{AppThemeBinding Light=#8A5300, Dark=#FFCC80}" />
+        </Border>
+
+        <RefreshView Grid.Row="3"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     Command="{Binding RefreshCommand}"
+                     RefreshColor="#0A84FF">
+            <CollectionView ItemsSource="{Binding Subjects}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Margin="32,80,32,0" Spacing="8">
+                        <Label Text="Fanlar topilmadi"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+                        <Label Text="Google Drive papkasiga .docx fayl qo'shing va pastga torting."
+                               HorizontalTextAlignment="Center"
+                               TextColor="#8E8E93" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SubjectItem">
+                        <Border StrokeThickness="0.5"
+                                Stroke="{AppThemeBinding Light=#E5E5EA, Dark=#3A3A3C}"
+                                BackgroundColor="{AppThemeBinding Light=White, Dark=#2C2C2E}"
                                 Margin="16,6"
                                 Padding="16,14"
                                 StrokeShape="RoundRectangle 14">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=OpenSectionCommand}"
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=OpenSubjectCommand}"
                                     CommandParameter="{Binding .}" />
-                        </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
-                            <Label Grid.Row="0" Grid.Column="0"
-                                       Text="{Binding Title, StringFormat='Savollar {0}'}"
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                                <Label Grid.Row="0"
+                                       Text="{Binding Title}"
                                        FontSize="17"
                                        FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
-                            <Label Grid.Row="1" Grid.Column="0"
-                                       Text="{Binding ProgressText}"
+                                <Label Grid.Row="1"
+                                       Text="{Binding CountText}"
                                        FontSize="13"
-                                       TextColor="{AppThemeBinding Light=#454955, Dark=#fcfcfc}" />
-                            <Label Grid.Row="0" Grid.Column="1" Grid.RowSpan="2"
+                                       TextColor="{AppThemeBinding Light=#454955, Dark=#C7C7CC}" />
+                                <Label Grid.Row="2"
+                                       Text="{Binding LastResultText}"
+                                       FontSize="13"
+                                       TextColor="{Binding LastResultColor}" />
+                                <Label Grid.Column="1" Grid.RowSpan="3"
                                        Text="›"
                                        FontSize="22"
                                        TextColor="#C7C7CC"
                                        VerticalOptions="Center" />
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
     </Grid>
 </ContentPage>

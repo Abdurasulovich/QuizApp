@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Quiz.ViewModels"
+             x:Class="Quiz.Views.QuizSetupPage"
+             x:DataType="vm:QuizSetupViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#fcfcfc, Dark=#1C1C1E}">
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Padding="8,12,20,0">
+            <Button Text="‹"
+                    FontSize="28"
+                    Clicked="OnBackClicked"
+                    BackgroundColor="Transparent"
+                    TextColor="#0A84FF"
+                    WidthRequest="44"
+                    Padding="0" />
+            <Label Grid.Column="1"
+                   Text="Testni sozlash"
+                   FontSize="17"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,12,20,20" Spacing="20">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Title}"
+                           FontSize="26"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+                    <Label Text="{Binding TotalText}"
+                           FontSize="14"
+                           TextColor="#8E8E93" />
+                </VerticalStackLayout>
+
+                <!-- Question count (optional) -->
+                <Border StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="16"
+                        BackgroundColor="{AppThemeBinding Light=White, Dark=#2C2C2E}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Nechta savol? (ixtiyoriy)"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+                        <Label Text="Bo'sh qoldirsangiz, barcha savollar beriladi. Kamroq tanlasangiz, savollar tasodifiy tanlanadi."
+                               FontSize="13"
+                               TextColor="#8E8E93" />
+
+                        <Border StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light=#D1D1D6, Dark=#48484A}"
+                                StrokeShape="RoundRectangle 10"
+                                Padding="12,0">
+                            <Entry Text="{Binding CountText}"
+                                   Placeholder="{Binding CountPlaceholder}"
+                                   Keyboard="Numeric"
+                                   FontSize="17"
+                                   ReturnType="Done"
+                                   TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}"
+                                   PlaceholderColor="#8E8E93" />
+                        </Border>
+
+                        <FlexLayout BindableLayout.ItemsSource="{Binding Presets}"
+                                    Wrap="Wrap"
+                                    Direction="Row"
+                                    JustifyContent="Start">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CountPreset">
+                                    <Border StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 16"
+                                            BackgroundColor="{Binding BackgroundColor}"
+                                            FlexLayout.Shrink="0"
+                                            Padding="16,8"
+                                            Margin="0,0,8,8">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:QuizSetupViewModel}}, Path=SelectPresetCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{Binding Label}"
+                                               LineBreakMode="NoWrap"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="{Binding TextColor}" />
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+
+                        <Label Text="{Binding ValidationMessage}"
+                               IsVisible="{Binding HasValidation}"
+                               FontSize="13"
+                               TextColor="#FF3B30" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Shuffle -->
+                <Border StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="16,10"
+                        BackgroundColor="{AppThemeBinding Light=White, Dark=#2C2C2E}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="Savollarni aralashtirish"
+                                   FontSize="16"
+                                   TextColor="{AppThemeBinding Light=#1C1C1E, Dark=#F2F2F7}" />
+                            <Label Text="O'chirilsa, fayldagi tartibda beriladi"
+                                   FontSize="12"
+                                   TextColor="#8E8E93" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding Shuffle}"
+                                OnColor="#0A84FF"
+                                ThumbColor="White"
+                                VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button Grid.Row="2"
+                Text="Testni boshlash"
+                Command="{Binding StartCommand}"
+                Margin="20,8,20,20"
+                HeightRequest="52"
+                BackgroundColor="#0A84FF"
+                TextColor="White"
+                FontSize="17"
+                FontAttributes="Bold"
+                CornerRadius="14" />
+    </Grid>
+</ContentPage>
