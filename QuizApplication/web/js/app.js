@@ -218,10 +218,14 @@ function enterApp() {
 // --- Home: subject list -------------------------------------------------------------
 
 function describeSync(r) {
-  if (!r) return null;
-  if (!r.success) return `Internet yo'q yoki Drive xatosi — saqlangan testlar ko'rsatilmoqda.\n${r.error}`;
-  if (r.warnings.length > 0) return r.warnings.join("\n");
-  return null;
+  const lines = [];
+  if (db.isTemporary()) {
+    lines.push("Bu brauzer ma'lumot saqlashga ruxsat bermadi: natijalar sahifa yopilganda o'chadi. " +
+      "Safari'da oching (shaxsiy rejimda emas) yoki \"Ekranga qo'shish\" qiling.");
+  }
+  if (r && !r.success) lines.push(`Internet yo'q yoki Drive xatosi — saqlangan testlar ko'rsatilmoqda.\n${r.error}`);
+  else if (r?.warnings.length > 0) lines.push(...r.warnings);
+  return lines.length > 0 ? lines.join("\n") : null;
 }
 
 async function renderHome(token) {
